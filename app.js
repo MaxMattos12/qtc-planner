@@ -29,7 +29,7 @@ const keep = {
 
 /* ---------- Spanish for the screens the crew uses ---------- */
 const ES = {
-  'Plan': 'Plan', 'Morning prep': 'Preparación', 'Crew': 'Cuadrilla', 'Results': 'Resultados', 'Crew leaders': 'Líderes', 'Plant health': 'Salud de plantas', 'Fleet': 'Vehículos', 'Reports': 'Informes', 'Setup': 'Ajustes', 'More': 'Más', 'Menu': 'Menú',
+  'Plan': 'Plan', 'Morning prep': 'Preparación', 'Crew': 'Cuadrilla', 'Crew and crew leaders': 'Cuadrilla y líderes', 'Results': 'Resultados', 'Crew leaders': 'Líderes', 'Plant health': 'Salud de plantas', 'Fleet': 'Vehículos', 'Reports': 'Informes', 'Setup': 'Ajustes', 'More': 'Más', 'Menu': 'Menú',
   'and': 'y', 'Today': 'Hoy', 'Tomorrow': 'Mañana', 'Yesterday': 'Ayer', 'Go to today': 'Ir a hoy', 'Previous day': 'Día anterior', 'Next day': 'Día siguiente', 'Choose a day': 'Elegir un día',
   'No jobs planned for this day.': 'No hay trabajos planeados para este día.', 'Your crew': 'Tu cuadrilla', 'You are not on a crew this day.': 'No estás en una cuadrilla este día.', 'Other crews': 'Otras cuadrillas', 'No leader yet': 'Sin líder todavía',
   'most crew hours': 'horas máximas de la cuadrilla', 'planned': 'planeadas', 'Trucks': 'Camiones', 'Trailers and chippers': 'Remolques y trituradoras', 'Machines': 'Máquinas', 'None': 'Ninguno', 'Driver': 'Conductor', 'unassigned': 'sin asignar', 'You drive': 'Tú manejas',
@@ -64,11 +64,11 @@ const TYPES = ['Removal', 'Trimming', 'Stump grinding'];
 const REASONS = ['Called in sick', 'Requested day off', 'Vacation', 'Shop / office'];
 const TITLES = ['Job details', 'Morning prep', 'Results notes', 'Customer concerns', 'Neighbor concerns', 'Access and parking', 'Gate code', 'Hazards', 'Pets on site'];
 const OLD_NOTES = [['noteJob', 'Job details'], ['notePrep', 'Preparation'], ['noteCustomer', 'Customer concerns'], ['noteNeighbor', 'Neighbor concerns']];
-const TABS0 = {plan: 'Plan', prep: 'Morning prep', crew: 'Crew', results: 'Results', leaders: 'Crew leaders', phc: 'Plant health', fleet: 'Fleet', reports: 'Reports', setup: 'Setup'};
+const TABS0 = {plan: 'Plan', prep: 'Morning prep', crew: 'Crew and crew leaders', results: 'Results', leaders: 'Crew leaders', phc: 'Plant health', fleet: 'Fleet', reports: 'Reports', setup: 'Setup'};
 const OLD_TABS = {plan: '1. Plan', prep: '2. Morning prep', crew: '3. Crew and crew leaders', results: '4. Results', leaders: '5. Crew leaders'};
-const PLACES0 = [['prep', 'Morning prep'], ['crew', 'Crew'], ['leaders', 'Crew leaders'], ['results', 'Results'], ['phc', 'Plant health care']].map(([id, name]) => ({id, name}));
+const PLACES0 = [['prep', 'Morning prep'], ['crew', 'Crew and crew leaders'], ['leaders', 'Crew leaders'], ['results', 'Results'], ['phc', 'Plant health care']].map(([id, name]) => ({id, name}));
 const GEAR = ['trucks', 'trailers', 'machines'];
-const places = s => (s.places || PLACES0).map(p => p.id === 'crew' && p.name === 'Crew and crew leaders' ? {...p, name: 'Crew'} : p);
+const places = s => s.places || PLACES0;
 const placeName = id => places(S).find(p => p.id === id)?.name;
 const gear = () => [...S.trucks.map(x => x.name), ...S.trailers.map(x => x.name), ...S.machines];
 /* tab order and names, with any of the owner's own note places */
@@ -445,12 +445,29 @@ function editor() {
   ${fold('job:crew', 'Crew', esc(d.members.map(n => n === d.leader ? n + ' (leader)' : n).join(', ')) || 'Nobody picked', `<h3>Crew leader</h3><div class="chips">${leaders.map(n => chip(d.leader === n, `data-do="leader" data-v="${esc(n)}"`, n)).join('') || '<p class="mute">Give someone the Crew leader role in Setup.</p>'}</div><h3>Crew members</h3><div class="chips">${S.people.map(p => chip(d.members.includes(p.name), `data-do="pick" data-k="members" data-v="${esc(p.name)}"`, p.name)).join('')}</div>
     ${d.members.length ? `<label class="check"><input type="checkbox" id="eachOn" data-ch="each" ${d.each ? 'checked' : ''}> Different hours for each person</label>${d.each ? `<p class="mute">Use this when someone splits the day between jobs.</p><div class="grid">${d.members.map((n, i) => `<label class="f">${esc(n)}<input type="number" inputmode="decimal" min="0" step="0.5" id="each_${i}" data-in="eachHours" data-v="${esc(n)}" value="${esc(d.each[n])}"></label>`).join('')}</div>` : ''}` : ''}`)}
   ${gearFold('trucks', 'Trucks')}${gearFold('trailers', 'Trailers and chippers')}${gearFold('machines', 'Machines')}
-  ${fold('job:notes', 'Notes', esc(d.notes.map(n => n.title).join(', ')) || 'None', `${d.notes.map((n, i) => `<div class="stackv ${i ? 'line' : ''}"><div class="row between"><h3 id="nt_${i}">${esc(n.title)}</h3><button type="button" class="plain" data-do="dropNote" data-i="${i}">Remove</button></div><textarea id="f_n${i}" data-in="note" data-i="${i}" aria-labelledby="nt_${i}">${esc(n.text)}</textarea>${n.es ? `<label class="f">Spanish<textarea id="f_es${i}" data-in="noteEs" data-i="${i}" lang="es">${esc(n.es)}</textarea></label>` : ''}<p class="mute" id="s_n${i}">${esState(n)}</p><div><p class="f">Who sees it</p><div class="chips" style="margin-top:.35rem">${places(S).map(p => chip(toOf(n).includes(p.id), `data-do="noteTo" data-i="${i}" data-v="${esc(p.id)}"`, p.name)).join('')}</div></div></div>`).join('')}
-    ${d.notes.length ? `<div class="row"><button type="button" data-do="translate" ${translating ? 'disabled' : ''}>Translate to Spanish</button><span class="mute" role="status">${esc(esMsg)}</span></div>` : ''}<label class="f">Add a note<select id="addNote" data-ch="addNote">${choices(left, '', 'Pick a title')}<option value="__other">Type a new title</option></select></label><div class="inline" id="newNoteRow" hidden><label class="f">New title<input id="newNote" autocomplete="off"></label><button type="button" data-do="newNote">Add</button></div>`)}
+  ${fold('job:notes', 'Notes', esc(d.notes.map(n => n.title).join(', ')) || 'None', `${d.notes.map((n, i) => `<div class="stackv ${i ? 'line' : ''}"><div class="row between"><h3 id="nt_${i}">${esc(n.title)}</h3><div class="row">${noTalk ? '' : `<button type="button" class="${talk?.note === n ? 'main' : ''}" data-do="speak" data-i="${i}" aria-pressed="${talk?.note === n}">${talk?.note === n ? 'Stop' : 'Speak'}</button>`}<button type="button" class="plain" data-do="dropNote" data-i="${i}">Remove</button></div></div><textarea id="f_n${i}" data-in="note" data-i="${i}" aria-labelledby="nt_${i}">${esc(n.text)}</textarea>${n.es ? `<label class="f">Spanish<textarea id="f_es${i}" data-in="noteEs" data-i="${i}" lang="es">${esc(n.es)}</textarea></label>` : ''}<p class="mute" id="s_n${i}">${esState(n)}</p><div><p class="f">Who sees it</p><div class="chips" style="margin-top:.35rem">${places(S).map(p => chip(toOf(n).includes(p.id), `data-do="noteTo" data-i="${i}" data-v="${esc(p.id)}"`, p.name)).join('')}</div></div></div>`).join('')}
+    ${d.notes.length ? `<div class="row"><button type="button" data-do="translate" ${translating ? 'disabled' : ''}>Translate to Spanish</button><span class="mute" role="status">${esc(esMsg)}</span></div>` : ''}${d.notes.length && noTalk ? '<p class="mute">To talk instead of type, tap in a box and use the microphone on your keyboard.</p>' : ''}<label class="f">Add a note<select id="addNote" data-ch="addNote">${choices(left, '', 'Pick a title')}<option value="__other">Type a new title</option></select></label><div class="inline" id="newNoteRow" hidden><label class="f">New title<input id="newNote" autocomplete="off"></label><button type="button" data-do="newNote">Add</button></div>`)}
   </div><div id="warns" style="margin-top:1rem" aria-live="polite">${warnBox(warnings(d, d.id))}</div>
   <div class="savebar"><p class="err" id="formErr" role="alert">${esc(formErr)}</p><button type="submit" class="main">Save job</button>${d.id ? '<button type="button" class="risk" data-do="deleteJob">Delete</button>' : ''}<button type="button" class="plain" data-do="clearJob">${d.id ? 'Cancel' : 'Clear'}</button></div></form>`;
 }
 const esState = n => !n.es ? '' : fresh(n) ? '' : 'The English changed. Translate again: the Spanish stays hidden until you do.';
+/* Talk instead of type. Some browsers and home screen apps do not allow it; then the keyboard's own microphone is the way. */
+const Talk = window.SpeechRecognition || window.webkitSpeechRecognition;
+let talk = null, noTalk = !Talk || inGoogle();
+function speak(i) {
+  const n = draft.notes[i]; if (talk) { const was = talk.note; talk.stop(); if (was === n) return; }
+  const r = new Talk(); r.note = n; r.lang = lang === 'es' ? 'es-MX' : 'en-US'; r.continuous = true; r.interimResults = false;
+  r.onresult = e => {
+    let said = ''; for (let k = e.resultIndex; k < e.results.length; k++) if (e.results[k].isFinal) said += e.results[k][0].transcript;
+    said = said.trim(); const at = draft ? draft.notes.indexOf(n) : -1; if (!said || at < 0) return;
+    n.text = (n.text.trim() ? n.text.trimEnd() + ' ' : '') + said; if ($('f_n' + at)) { $('f_n' + at).value = n.text; $('s_n' + at).textContent = esState(n); } keepDraft();
+  };
+  r.onerror = e => { if (/no-speech|aborted/.test(e.error)) return; noTalk = e.error !== 'audio-capture'; toast(/not-allowed/.test(e.error) ? 'The microphone is off for this app. You can use the one on your keyboard.' : 'Speaking does not work here. Use the microphone on your keyboard.'); };
+  r.onend = () => { if (talk === r) talk = null; r.over?.(); if (draft && $('editor')) form(); };
+  talk = r; try { r.start(); } catch (e) { talk = null; noTalk = true; } form();
+}
+/* let the last words arrive before saving */
+const hush = () => !talk ? Promise.resolve() : new Promise(ok => { talk.over = ok; talk.stop(); setTimeout(ok, 1500); });
 /* redraw the job form without losing the reader's place */
 function form() { keepPlace(() => { $('editor').innerHTML = editor(); }); keepDraft(); }
 function live() {
@@ -460,9 +477,11 @@ function live() {
 }
 async function closeJob() {
   if (dirty() && !await ask('Leave this job?', 'What you typed has not been saved.', 'Leave without saving', true)) return;
-  draft = null; keepDraft(); if (wide()) newDraft(null, undefined, true); render(); scrollTo(0, 0);
+  talk?.abort(); draft = null; keepDraft(); if (wide()) newDraft(null, undefined, true); render(); scrollTo(0, 0);
 }
-function saveJob() {
+async function saveJob() {
+  if (talk) await hush();
+  if (!draft) return;
   const d = draft, bad = [['num', String(d.num).trim()], ['price', num(d.price) > 0], ['hours', num(d.hours) > 0]].filter(([, ok]) => !ok).map(([k]) => k), names = {num: 'a job number', price: 'a price', hours: 'planned hours'};
   for (const k of ['num', 'price', 'hours']) $('f_' + k).setAttribute('aria-invalid', bad.includes(k));
   if (bad.length) { $('formErr').textContent = `Enter ${andList(bad.map(k => names[k]))} to save.`; $('f_' + bad[0]).focus(); return; }
@@ -614,7 +633,7 @@ function setupView() {
   const simple = (k, help, label, no = () => '') => `<p class="mute">${help}</p>${listNow(S, k).map((x, i) => `<div class="line row between"><b class="grow">${esc(nameOf(x))}</b>${tools(k, i, nameOf(x), no(x))}</div>`).join('')}${label ? adder(k, label) : ''}`;
   const n = k => listNow(S, k).filter(x => !x.hidden).length, txt = (k, l, type, max, v) => `<label class="f">${l}<input id="s_${k}" type="${type}" data-ch="text" data-k="${k}" ${max ? `maxlength="${max}"` : ''} value="${esc(S[k] || v || '')}"></label>`, rates = (S.rates || []).filter(r => r.from !== '0000');
   const sec = (k, title, small, inner) => fold('set:' + k, title, small, inner);
-  return `<div class="card">${sec('people', 'People and links', `${S.people.length} people`, `${linkInfo && !linkInfo.url && !DEMO ? `<div class="warn">${icon('warn')}<span>Paste your Google web app address (it ends in /exec) so links can be made.</span></div><div class="inline"><label class="f">Google web app address<input id="planUrl" autocomplete="off"></label><button type="button" class="main" data-do="saveUrl">Save</button></div>` : ''}${S.people.map(personFold).join('')}${adder('people', 'Add a person', `<label class="f">Role<select id="newRole">${choices(roles(), 'Crew member')}</select></label>`)}`)}
+  return `<div class="card">${sec('people', 'People and links', `${S.people.length} people`, `${linkInfo && !linkInfo.url && !DEMO ? `<div class="warn">${icon('warn')}<span>Paste your Google web app address (it ends in /exec) so links can be made.</span></div><div class="inline"><label class="f">Google web app address<input id="planUrl" autocomplete="off"></label><button type="button" class="main" data-do="saveUrl">Save</button></div>` : ''}${S.people.map(personFold).join('')}${adder('people', 'Add a person', `<label class="f">Role<select id="newRole" data-ch="newRole">${choices(roles(), 'Crew member')}<option value="__other">Type a new role</option></select><input id="newRoleText" placeholder="Type the role" aria-label="New role" autocomplete="off" hidden></label>`)}`)}
     ${sec('money', 'Company and numbers', `${usd(S.rate)} an hour to break even, ${S.target}% target`, `<div class="grid"><label class="f money">Break-even per crew hour<input type="number" inputmode="decimal" min="1" id="s_rate" data-ch="rate" data-k="rate" value="${esc(S.rate)}"></label><label class="f">Target margin (%)<input type="number" inputmode="decimal" min="0" max="99" id="s_target" data-ch="rate" data-k="target" value="${esc(S.target)}"></label></div><p class="mute">A change counts for jobs from today on. Earlier jobs keep the numbers they had.</p>${rates.length ? `<div class="mute">${rates.map(r => `<div>From ${dayWords(r.from, true)}: ${usd(r.rate)} and ${r.target}%</div>`).join('')}</div><button type="button" class="plain" data-do="rateAll">Use today's numbers for every job</button>` : ''}
       <fieldset style="border:0;padding:0;margin:0" class="stackv"><legend class="f">Work out margin as a share of</legend><label class="check"><input type="radio" name="basis" data-ch="basis" value="" ${S.basis !== 'price' ? 'checked' : ''} style="width:1.5rem;min-height:1.5rem;flex:none"><span>The price after expenses (how it works today)</span></label><label class="check"><input type="radio" name="basis" data-ch="basis" value="price" ${S.basis === 'price' ? 'checked' : ''} style="width:1.5rem;min-height:1.5rem;flex:none"><span>The full job price (lower on jobs with expenses, and allows fewer hours)</span></label></fieldset>
       <div class="grid">${txt('company', 'Company name', 'text', 60)}${txt('cphone', 'Company phone', 'tel', 30)}${txt('title', 'Planner name', 'text', 60, 'Crew day planner')}${txt('start', 'Usual job start time', 'time', 0, '08:00')}${txt('color', 'Main color', 'color', 0, '#e3b130')}</div>`)}
@@ -676,8 +695,10 @@ async function remove(k, i) {
 function add(k) {
   const e = $('new_' + k), n = e.value.trim(); if (!n) { e.focus(); return; }
   if (listNow(S, k).some(x => !x.hidden && nameOf(x).toLowerCase() === n.toLowerCase())) { toast(`"${n}" is already on the list.`); return; }
-  const role = $('newRole')?.value, amt = num($('newAmt')?.value); e.value = '';
-  setSetup(s => { listOf(s, k); (s[k] ||= []).push(k === 'people' ? {name: n, role, leader: role === 'Crew leader', can: []} : k === 'expItems' ? {key: newId('x'), label: n, amt, equip: false} : k === 'places' ? {id: newId('c'), name: n} : k === 'fields' ? {id: newId('f'), name: n, crew: false} : k === 'trucks' ? {name: n, pulls: []} : k === 'trailers' ? {name: n, carries: []} : n); });
+  const typed = $('newRoleText')?.value.trim(), role = $('newRole')?.value === '__other' ? typed : $('newRole')?.value, amt = num($('newAmt')?.value);
+  if (k === 'people' && !role) { $('newRoleText').focus(); return; }
+  e.value = '';
+  setSetup(s => { listOf(s, k); if (k === 'people' && !roles().includes(role)) s.roles = uniq([...(s.roles || []), role]); (s[k] ||= []).push(k === 'people' ? {name: n, role, leader: role === 'Crew leader', can: []} : k === 'expItems' ? {key: newId('x'), label: n, amt, equip: false} : k === 'places' ? {id: newId('c'), name: n} : k === 'fields' ? {id: newId('f'), name: n, crew: false} : k === 'trucks' ? {name: n, pulls: []} : k === 'trailers' ? {name: n, carries: []} : n); });
 }
 function setRate(k, v) {
   setSetup(s => {
@@ -752,10 +773,10 @@ document.addEventListener('focusout', () => setTimeout(() => { if (stale && !typ
 function frame() {
   const list = tabList(S).filter(x => may(x.id)); if (!list.some(x => x.id === tab)) tab = list[0]?.id || 'crew';
   document.documentElement.lang = lang; paint();
-  const name = S.title || 'Crew day planner'; document.title = name; $('title').textContent = name; $('company').textContent = S.company || ''; $('company').hidden = !S.company; $('menuBtn').setAttribute('aria-label', t('Menu'));
+  const name = S.title || 'Crew day planner'; document.title = name; $('title').textContent = name; $('company').innerHTML = [S.company ? `<span>${esc(S.company)}</span>` : '', S.cphone ? `<a href="tel:${esc(S.cphone.replace(/[^0-9+]/g, ''))}">${esc(S.cphone)}</a>` : ''].join(' '); $('company').hidden = !S.company && !S.cphone; $('menuBtn').setAttribute('aria-label', t('Menu'));
   const few = list.length <= 5, badge = x => { const n = x.id === 'fleet' ? dueSoon() : 0; return n ? `<span class="badge">${n}<span class="vh"> need attention</span></span>` : ''; };
   $('nav').hidden = list.length < 2; document.body.classList.toggle('solo', list.length < 2);
-  $('nav').innerHTML = list.map((x, i) => `<button type="button" data-do="tab" data-v="${esc(x.id)}" ${x.id === tab ? 'aria-current="page"' : ''} class="${few || i < 4 ? '' : 'wideonly'}">${icon(x.id)}<span>${esc(t(x.name))}</span>${badge(x)}</button>`).join('') + (few ? '' : `<button type="button" data-do="menu" class="phoneonly" ${list.findIndex(x => x.id === tab) > 3 ? 'aria-current="page"' : ''}>${icon('more')}<span>${t('More')}</span></button>`);
+  $('nav').innerHTML = list.map((x, i) => `<button type="button" data-do="tab" data-v="${esc(x.id)}" ${x.id === tab ? 'aria-current="page"' : ''} class="${few || i < 4 ? '' : 'wideonly'}">${icon(x.id)}${x.name === TABS0.crew ? `<span class="phoneonly">${t('Crew')}</span><span class="wideonly">${esc(t(x.name))}</span>` : `<span>${esc(t(x.name))}</span>`}${badge(x)}</button>`).join('') + (few ? '' : `<button type="button" data-do="menu" class="phoneonly" ${list.findIndex(x => x.id === tab) > 3 ? 'aria-current="page"' : ''}>${icon('more')}<span>${t('More')}</span></button>`);
   const n = daysTo(day), rel = n === 0 ? t('Today') : n === 1 ? t('Tomorrow') : n === -1 ? t('Yesterday') : '';
   $('daybar').hidden = NODAY.includes(tab) && !(tab === 'reports' && period === 'day');
   $('daybar').innerHTML = `<button type="button" class="icon" data-do="step" data-by="-1" aria-label="${t('Previous day')}">${icon('left')}</button><div class="dayname"><span>${esc(dayWords(day))}</span>${rel ? `<small>${rel}</small>` : ''}<input type="date" id="day" data-ch="day" value="${esc(day)}" aria-label="${t('Choose a day')}"></div><button type="button" class="icon" data-do="step" data-by="1" aria-label="${t('Next day')}">${icon('right')}</button>${n ? `<button type="button" data-do="goToday">${t('Today')}</button>` : ''}`;
@@ -772,7 +793,7 @@ function render() {
     $('view').innerHTML = `<h1 class="${NODAY.includes(tab) ? 'screen' : 'vh'}">${esc(t(tabList(S).find(x => x.id === tab)?.name || ''))}</h1>` + v();
   });
 }
-function go(id) { tab = id; keep.set('tab', id); renaming = ''; $('sheet').open && $('sheet').close(); if (id !== 'plan' && draft && !dirty()) draft = null; if (id === 'plan' && draft && !draft.idle && !dirty()) draft = null; render(); scrollTo(0, 0); }
+function go(id) { talk?.abort(); tab = id; keep.set('tab', id); renaming = ''; $('sheet').open && $('sheet').close(); if (id !== 'plan' && draft && !dirty()) draft = null; if (id === 'plan' && draft && !draft.idle && !dirty()) draft = null; render(); scrollTo(0, 0); }
 const setDay = d => { if (!d) return; day = d; if (draft && !dirty()) { if (draft.id) draft = null; else { draft.date = d; before = shape(draft); } } render(); };
 const toggle = (list, v) => list.includes(v) ? list.filter(x => x !== v) : [...list, v];
 const checks = change => { const x = clone(C[day] || {done: {}}); change(x); save('checks', day, x); };
@@ -791,8 +812,8 @@ const DO = {
   leader(d) { draft.leader = draft.leader === d.v ? '' : d.v; if (draft.leader && !draft.members.includes(d.v)) draft.members.push(d.v); form(); },
   expense(d) { const k = d.k, x = S.expItems.find(e => e.key === k), j = draft; j.save ||= {}; if (k in j.exp) { delete j.exp[k]; delete j.save[k]; delete j.pre?.[k]; } else { j.exp[k] = num(x.amt) || ''; if (savesDefault(x)) j.save[k] = ''; } form(); },
   noteTo(d) { const n = draft.notes[+d.i], to = toggle(toOf(n), d.v); if (to.length) n.to = to; else toast('A note has to go to at least one place.'); form(); },
-  async dropNote(d) { if (draft.notes[+d.i].text.trim() && !await ask('Remove this note?', 'Its text will be cleared.', 'Remove', true)) return; draft.notes.splice(+d.i, 1); form(); },
-  newNote: () => addNote($('newNote').value), translate,
+  async dropNote(d) { if (draft.notes[+d.i].text.trim() && !await ask('Remove this note?', 'Its text will be cleared.', 'Remove', true)) return; if (talk?.note === draft.notes[+d.i]) talk.abort(); draft.notes.splice(+d.i, 1); form(); },
+  newNote: () => addNote($('newNote').value), speak: d => speak(+d.i), translate,
   prepUsual: () => setSetup(s => { s.prepTeam = clone(C[day].who); }),
   fleetNew() { fd = {item: '', what: '', due: '', every: '', note: '', out: false}; render(); $('fl_item').focus(); }, fleetEdit(d) { fd = {...clone(F[d.id]), id: d.id}; render(); scrollTo(0, 0); }, fleetCancel() { fd = null; render(); }, fleetDone: d => fleetDone(d.id),
   async fleetDrop(d) { const x = F[d.id]; if (await ask(`Delete ${x.what}?`, `${x.item}. This also removes its history.`, 'Delete', true)) save('fleet', d.id, null); },
@@ -821,7 +842,7 @@ const CH = {
   saves(e, d) { draft.save ||= {}; if (e.checked) draft.save[d.k] = ''; else delete draft.save[d.k]; form(); }, each(e) { if (e.checked) { const n = draft.members.length, h = num(draft.hours); draft.each = Object.fromEntries(draft.members.map(m => [m, h ? Math.round(h / n * 4) / 4 : 8])); } else delete draft.each; form(); },
   addNote(e) { if (e.value === '__other') { $('newNoteRow').hidden = false; $('newNote').focus(); } else addNote(e.value); },
   who(e, d) { checks(x => { const w = [...(x.who || S.prepTeam || [])]; w[0] ||= ''; w[1] ||= ''; w[+d.i] = e.value; x.who = w; }); }, tick(e, d) { checks(x => { x.done = {...x.done, [d.key]: e.checked}; }); }, actual(e, d) { save('jobs', d.id, {...J[d.id], actual: e.value}); },
-  role(e, d) { if (e.value === '__other') { const o = $('other_' + d.i); o.hidden = false; o.focus(); return; } setSetup(s => { const p = s.people[+d.i]; p.role = e.value; p.leader = e.value === 'Crew leader'; }); }, roleText(e, d) { const r = e.value.trim(); if (r) setSetup(s => { const p = s.people[+d.i]; p.role = r; p.leader = r === 'Crew leader'; s.roles = uniq([...(s.roles || []), r]); }); },
+  role(e, d) { if (e.value === '__other') { const o = $('other_' + d.i); o.hidden = false; o.focus(); return; } setSetup(s => { const p = s.people[+d.i]; p.role = e.value; p.leader = e.value === 'Crew leader'; }); }, newRole(e) { const o = $('newRoleText'); o.hidden = e.value !== '__other'; if (!o.hidden) o.focus(); }, roleText(e, d) { const r = e.value.trim(); if (r) setSetup(s => { const p = s.people[+d.i]; p.role = r; p.leader = r === 'Crew leader'; s.roles = uniq([...(s.roles || []), r]); }); },
   onCheck: (e, d) => setSetup(s => { s.people[+d.i].check = e.checked; }), text(e, d) { const v = e.value.trim(); if (d.k === 'start' && !v) return; setSetup(s => { s[d.k] = v; }); }, rate(e, d) { const v = num(e.value); if (d.k === 'rate' ? v > 0 : v >= 0 && v < 100) setRate(d.k, v); else { e.value = S[d.k]; toast(d.k === 'rate' ? 'Break-even has to be more than $0.' : 'The target has to be between 0 and 99.'); } }, basis: e => setSetup(s => { s.basis = e.value; }),
   holds: (e, d) => setSetup(s => { s.trailers[+d.i].holds = num(e.value); }), usual: (e, d) => setSetup(s => { s.expItems[+d.i].amt = num(e.value); }), expFlag: (e, d) => setSetup(s => { const x = s.expItems[+d.i]; if (d.f === 'equip') x.saves ??= e.checked; x[d.f] = e.checked; }), preset: (e, d) => setSetup(s => { s.expItems[+d.i].prices[+d.n].amt = num(e.value); }), fieldCrew: (e, d) => setSetup(s => { s.fields[+d.i].crew = e.checked; })
 };

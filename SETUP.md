@@ -20,6 +20,8 @@ Do this on a computer. Steps 1 and 2 are done once.
 2. Open **Extensions > Apps Script**, replace the old code with the new script, and save.
 3. Choose **Deploy > Manage deployments**, the pencil, Version: **New version**, then **Deploy**.
    Check that access is set to **Anyone**. Jobs, people and links all stay.
+4. If the older planner had no private links yet, open the web app link once. Then use the link on the Sheet's new **Owner link** tab.
+   The web address without a private link shows nothing after this, so send each person their own link from Setup.
 
 ## 2. GitHub (this makes it an app)
 
