@@ -69,6 +69,10 @@ if (typeof module !== 'undefined') module.exports = {DEMO_SEED, demoJobs, demoFl
 
 const {SpreadsheetApp, PropertiesService, LockService, Utilities, ScriptApp, LanguageApp, HtmlService, ContentService} = standIn();
 const SEED = DEMO_SEED, PAGE = [];
+/**
+ * @OnlyCurrentDoc
+ * This keeps the script's permission to the one Sheet it is attached to, not every Sheet in the account.
+ */
 /* Crew day planner: the Google side.
    Google Sheets holds the data. Each person has a private link, and this script decides what that link may see or change.
    Never share the Google Sheet itself: it holds every price, and the owner's link. */
