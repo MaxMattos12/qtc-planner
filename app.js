@@ -303,14 +303,14 @@ function open_() {
 function locked(refused) {
   loaded = false; me = null; S = clone(BLANK); J = {}; C = {}; F = {}; vers = {}; seen = 0; draft = null; out = {}; linkInfo = null;
   conn.k = ''; for (const k of ['copy', 'out', 'draft', ...(refused ? ['conn'] : [])]) keep.set(k, null);
-  $('nav').hidden = $('daybar').hidden = true; document.body.classList.remove('editing'); showStatus();
+  $('nav').hidden = $('daybar').hidden = true; document.body.classList.remove('editing'); document.body.classList.add('solo'); showStatus();
   if ($('code') && !refused) return;
   $('view').innerHTML = `<div class="card stackv" style="max-width:34rem;margin-inline:auto"><h2>${refused ? 'This link does not work anymore' : 'Open the planner with your own link'}</h2>
     <p>${refused ? 'It may have been replaced or turned off. Ask the office to send you a new one.' : 'Tap the link the office sent you. Or paste it here, and this device will remember it.'}</p>
     <p lang="es" class="mute">${refused ? 'Este enlace ya no funciona. Pide uno nuevo en la oficina.' : 'Toca el enlace que te mandó la oficina, o pégalo aquí.'}</p>
     <label class="f">Your link or code<input id="code" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="err" id="codeErr" role="alert"></p>
     <button type="button" class="main" data-do="useCode">Open the planner</button>
-    <p class="mute">Owner: open the Google Sheet and use the link on the "Owner link" tab.</p></div>`;
+    <p class="mute">Owner: open the Google Sheet and use the link on the "Owner link" tab.</p>${inGoogle() || DEMO ? '' : '<p><a href="demo.html">Try the demo with made-up data</a></p>'}</div>`;
 }
 async function start() {
   $('menuBtn').innerHTML = icon('more');

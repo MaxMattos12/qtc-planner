@@ -8,7 +8,7 @@ process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const text = f => read(f, 'utf8'), js = text('app.js'), css = text('app.css'), html = text('index.html'), server = text('google/server.gs');
 if (/\/\//.test(js)) throw new Error('app.js has two slashes in a row. The Google page would cut that line off.');
 const body = html.match(/<!--app-->([\s\S]*)<!--\/app-->/)[1].trim(), cssPlain = css.replace(/@font-face\{[^}]*\}\n/g, '');
-const page = `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Crew day planner</title>\n<style>\n${cssPlain}</style></head>\n<body>\n${body}\n<script>window.QTC_KEY = "__KEY__";</script>\n<script>\n${js}</script></body></html>`;
+const page = `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Crew day planner</title>\n<style>\n${cssPlain}</style></head>\n<body class="solo">\n${body}\n<script>window.QTC_KEY = "__KEY__";</script>\n<script>\n${js}</script></body></html>`;
 const script = seed => `${server}\n/* The starting setup. Used once, when the Sheet is new. */\nconst SEED = ${JSON.stringify(seed)};\n\n/* The planner page, one line of it per line here. Made by tools/build.mjs from index.html, app.css and app.js. */\nconst PAGE = [\n${page.split('\n').map(l => JSON.stringify(l)).join(',\n')}\n];\n`;
 write('google/Code.gs', script(JSON.parse(text('tools/starter.json'))));
 const [, , data, out] = process.argv; if (data && out) write(out, script(JSON.parse(text(data))));

@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="app.css">
 <style>.demobar{grid-column:1/-1;background:var(--warnbg);color:var(--ink);display:flex;gap:.6rem;align-items:center;justify-content:center;flex-wrap:wrap;padding:.4rem 1rem;font-size:.95rem}.demobar select{width:auto;min-height:2.75rem;padding:.2rem .5rem}@media(min-width:48rem){body{grid-template:"bar bar" auto "side top" auto "side day" auto "side view" 1fr/14.5rem minmax(0,1fr)}.demobar{grid-area:bar}}@media(max-width:47.99rem){body.editing .demobar{display:none}}</style>
 </head>
-<body>
+<body class="solo">
 <!--app-->
 <div class="demobar"><label for="demoAs">Sample data. See it as</label><select id="demoAs"><option value="Owner">the owner</option><option value="Marco">a crew leader</option><option value="Luis">a crew member</option><option value="Gil">the mechanic</option></select></div>
 <a class="skip" href="#view" data-do="skip">Skip to the page</a>
