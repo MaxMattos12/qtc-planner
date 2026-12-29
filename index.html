@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crew day planner</title>
+<meta name="description" content="Plan tree crews, trucks and hours for the day.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#161513">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Crew planner">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!--app-->
+<a class="skip" href="#view" data-do="skip">Skip to the page</a>
+<header class="top" id="top">
+  <div class="brand"><b id="title">Crew day planner</b><span id="company"></span></div>
+  <span class="status" id="status" role="status"></span>
+  <button type="button" class="icon" data-do="menu" id="menuBtn" aria-label="Menu"></button>
+</header>
+<nav id="nav" aria-label="Screens" hidden></nav>
+<div class="daybar" id="daybar" hidden></div>
+<main id="view" tabindex="-1"><p class="wait" id="wait">Loading…</p></main>
+<div id="toast" class="toast" role="alert" hidden></div>
+<dialog id="ask" aria-labelledby="askTitle"></dialog>
+<dialog id="sheet" class="sheet" aria-labelledby="sheetTitle"></dialog>
+<!--/app-->
+<script src="app.js"></script>
+</body>
+</html>
